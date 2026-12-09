@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VARDİYA VE MESAİ İZİN TAKİBİ (KİBAR KARDEŞLER)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] antialiased">
+
+  <!-- Bildirim ve Uyarı Alanı -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Üst Başlık ve Ay Seçici -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E2E8F0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
+          VARDİYA VE MESAİ İZİN TAKİBİ (KİBAR KARDEŞLER)
+        </h1>
+        <p class="text-xs sm:text-sm text-[#475569] mt-0.5">
+          12 Kişilik Ekip • 1–8 Saat Mesai • Pazar Mesaisi • 1–30 Gün İzin • Aylık Kayıt
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2">
+          <label for="month-picker" class="text-xs font-semibold text-[#475569] whitespace-nowrap">Aktif Ay:</label>
+          <input type="month" id="month-picker" class="bg-transparent text-sm font-semibold text-[#0F172A] focus:outline-none" />
+        </div>
+
+        <span id="header-status-summary" class="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-700">
+          -
+        </span>
+
+        <a href="#disa-aktarma-bolumu" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-[#0F172A] border border-[#E2E8F0] transition">
+          Excel / CSV
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Üst Özet Göstergeleri -->
+    <section aria-label="Aylık Özet Göstergeleri" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-[#E2E8F0]">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#475569]">Toplam Mesai</span>
+        <div class="mt-2 flex items-baseline justify-between gap-2">
+          <span id="kpi-total-hours" class="text-2xl sm:text-3xl font-bold text-[#0F172A]">0 Saat</span>
+          <span id="kpi-overtime-count" class="text-xs font-medium text-[#475569]">0 kayıt</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-[#E2E8F0]">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#475569]">Normal Mesai</span>
+        <div class="mt-2 flex items-baseline justify-between gap-2">
+          <span id="kpi-normal-hours" class="text-2xl sm:text-3xl font-bold text-emerald-600">0 Saat</span>
+          <span class="text-xs font-medium text-[#475569]">Standart günler</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-[#E2E8F0]">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#475569]">Pazar Mesaisi</span>
+        <div class="mt-2 flex items-baseline justify-between gap-2">
+          <span id="kpi-sunday-hours" class="text-2xl sm:text-3xl font-bold text-amber-600">0 Saat</span>
+          <span class="text-xs font-medium text-[#475569]">Pazar günü</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-[#E2E8F0]">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#475569]">Toplam İzin Günü</span>
+        <div class="mt-2 flex items-baseline justify-between gap-2">
+          <span id="kpi-leave-days" class="text-2xl sm:text-3xl font-bold text-sky-600">0 Gün</span>
+          <span id="kpi-selected-day-leave" class="text-xs font-medium text-[#475569]">Seçili gün: 0 izinli</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ana İki Sütunlu Çalışma Alanı -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Sol / Birincil Alan: 12 Kişilik Kadro + Kişiye Tıklayarak İzin Al + Giriş Paneli -->
+      <section class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] space-y-6">
+
+        <!-- Kadro Başlığı ve Kişiye Tıklayarak İzin Al Anahtarı -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+          <div>
+            <h2 class="text-lg font-bold text-[#0F172A]">12 Kişilik Vardiya Kadrosu</h2>
+            <p id="roster-helper-text" class="text-xs sm:text-sm text-[#475569]">
+              Kişi seçmeden izin kaydedilmez; önce personel seçin veya hızlı izin modunu kullanın.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            id="btn-toggle-click-leave"
+            aria-pressed="false"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition flex items-center justify-center gap-2 shrink-0"
+          >
+            <span id="click-leave-indicator" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            <span>Kişiye Tıklayarak İzin Al</span>
+          </button>
+        </div>
+
+        <!-- 12 Kişilik Tıklanabilir Kadro Grid -->
+        <div id="roster-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+          <!-- JS ile doldurulur -->
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span id="selected-roster-summary" class="text-xs font-semibold text-[#475569]">
+            Seçili kişi: Seçim yapılmadı
+          </span>
+          <button type="button" id="btn-clear-roster-selection" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#F8FAFC] hover:bg-slate-100 text-[#475569] border border-[#E2E8F0] transition">
+            Seçimi Temizle
+          </button>
+        </div>
+
+        <!-- Kayıt Giriş / Düzenleme Paneli -->
+        <div class="pt-5 border-t border-[#E2E8F0] space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-[#0F172A]">Mesai ve İzin Kayıt Paneli</h3>
+              <p class="text-xs text-[#475569]">Tarih ve kayıt türünü seçerek işlem yapın.</p>
+            </div>
+            <span id="selected-date-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">
+              -
+            </span>
+          </div>
+
+          <!-- Düzenleme Modu Bildirimi -->
+          <div id="edit-mode-banner" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+            <span id="edit-mode-label" class="text-xs sm:text-sm font-semibold">Kayıt düzenleniyor...</span>
+            <button type="button" id="btn-cancel-edit" class="px-3 py-1 rounded-lg text-xs font-bold bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 transition">
+              Düzenlemeyi İptal Et
+            </button>
+          </div>
+
+          <!-- Tarih ve Kayıt Türü Seçici -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="record-date" class="block text-xs sm:text-sm font-semibold text-[#0F172A] mb-1.5">
+                Tarih
+              </label>
+              <input
+                type="date"
+                id="record-date"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-sm font-semibold text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+              />
+            </div>
+
+            <div>
+              <span class="block text-xs sm:text-sm font-semibold text-[#0F172A] mb-1.5">
+                Kayıt Türü
+              </span>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  id="btn-type-overtime"
+                  data-record-type="Mesai"
+                  class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition"
+                >
+                  Mesai
+                </button>
+                <button
+                  type="button"
+                  id="btn-type-leave"
+                  data-record-type="İzinli"
+                  class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition"
+                >
+                  İzinli
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MESAİ SEÇENEKLERİ (1-8 Saat + Normal/Pazar Mesaisi + 0.5h Hassas Ayar) -->
+          <div id="overtime-section" class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="block text-xs sm:text-sm font-semibold text-[#0F172A] mb-1.5">
+                  Mesai Türü
+                </span>
+                <div class="inline-flex rounded-xl bg-[#F8FAFC] p-1 border border-[#E2E8F0]">
+                  <button
+                    type="button"
+                    id="btn-overtime-normal"
+                    data-overtime-kind="Normal Mesai"
+                    class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition"
+                  >
+                    Normal Mesai
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-overtime-sunday"
+                    data-overtime-kind="Pazar Mesaisi"
+                    class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition"
+                  >
+                    Pazar Mesaisi
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex-1 min-w-[200px] sm:max-w-xs">
+                <label for="overtime-note" class="block text-xs sm:text-sm font-semibold text-[#0F172A] mb-1.5">
+                  Kısa Not (İsteğe Bağlı)
+                </label>
+                <input
+                  type="text"
+                  id="overtime-note"
+                  placeholder="Örn: Akşam vardiyası, sevkiyat..."
+                  class="w-full px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs sm:text-sm font-semibold text-[#0F172A]">
+                  Mesai Saati (1–8 Saat)
+                </span>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    id="btn-toggle-half-step"
+                    class="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[#F8FAFC] hover:bg-slate-100 text-[#475569] border border-[#E2E8F0] transition"
+                  >
+                    0.5 Saat Adımı
+                  </button>
+                  <span id="selected-hours-pill" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    4 Saat
+                  </span>
+                </div>
+              </div>
+
+              <div id="hours-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                <!-- JS ile 1..8 saat butonları oluşturulur -->
+              </div>
+
+              <div id="half-step-bar" class="hidden mt-2.5 flex items-center justify-end gap-2">
+                <button type="button" id="btn-half-minus" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-[#E2E8F0]">
+                  -0.5 sa
+                </button>
+                <span id="half-step-value" class="text-xs font-bold text-emerald-700 min-w-[68px] text-center">4 Saat</span>
+                <button type="button" id="btn-half-plus" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-[#E2E8F0]">
+                  +0.5 sa
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="btn-save-overtime"
+              class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition"
+            >
+              Mesai Kaydet
+            </button>
+          </div>
+
+          <!-- İZİNLİ SEÇENEKLERİ (1-30 Gün + İzin Türü + Kısa Not) -->
+          <div id="leave-section" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="leave-days-select" class="block text-xs sm:text-sm font-semibold text-[#0F172A] mb-1.5">
+                  İzin Süresi (1–30 Gün)
+                </label>
+                <select
+                  id="leave-days-select"
+                  class="w-full px-3 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-sm font-semibold text-sky-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                >
+                  <!-- JS ile 1..30 gün seçenekleri oluşturulur -->
+                </select>
+              </div>
+
+              <div>
+                <label for="leave-type-select" class="block text-xs sm:text-sm font-semibold text-[#0F172A] mb-1.5">
+                  İzin Türü
+                </label>
+                <select
+                  id="leave-type-select"
+                  class="w-full px-3 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-sm font-medium text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                >
+                  <option value="Yıllık İzin">Yıllık İzin</option>
+                  <option value="Mazeret İzni">Mazeret İzni</option>
+                  <option value="Raporlu">Raporlu</option>
+                  <option value="Ücretsiz İzin">Ücretsiz İzin</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="leave-note" class="block text-xs sm:text-sm font-semibold text-[#0F172A] mb-1.5">
+                  Kısa Not
+                </label>
+                <input
+                  type="text"
+                  id="leave-note"
+                  placeholder="Örn: Yıllık izin, ailevi..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+              </div>
+            </div>
+
+            <div id="leave-range-summary" class="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-sky-800">
+              Seçili tarihten itibaren 1 gün izin uygulanır.
+            </div>
+
+            <button
+              type="button"
+              id="btn-save-leave"
+              class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm transition"
+            >
+              İzin Kaydet
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sağ / İkincil Alan: Seçili Tarih İzinli Olanlar + Kayıt Hareketleri -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Seçili Tarih İzinli Olanlar -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+            <div>
+              <h2 class="text-lg font-bold text-[#0F172A]">Seçili Tarih İzinli Olanlar</h2>
+              <p id="day-leave-subtitle" class="text-xs text-[#475569]">Seçili tarih için izinli personeller</p>
+            </div>
+            <span id="day-leave-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
+              0 Kişi
+            </span>
+          </div>
+
+          <div id="day-leave-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+            <!-- JS ile doldurulur -->
+          </div>
+        </section>
+
+        <!-- Kayıt Hareketleri -->
+        <section class="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+            <div>
+              <h2 class="text-lg font-bold text-[#0F172A]">Kayıt Hareketleri</h2>
+              <p id="movements-subtitle" class="text-xs text-[#475569]">0 hareket</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="btn-filter-scope"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-[#E2E8F0] transition"
+              >
+                Tüm Ay
+              </button>
+
+              <select
+                id="movements-person-filter"
+                aria-label="Personel filtresi"
+                class="px-2.5 py-1.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-sky-500"
+              >
+                <option value="ALL">Tüm Kişiler</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-[#E2E8F0] max-h-80 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-[#F8FAFC] text-[#475569] text-xs uppercase tracking-wider border-b border-[#E2E8F0]">
+                <tr>
+                  <th class="py-2.5 px-3 font-semibold">Tarih</th>
+                  <th class="py-2.5 px-3 font-semibold">Personel</th>
+                  <th class="py-2.5 px-3 font-semibold">Durum</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Detay</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="movements-tbody" class="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
+                <!-- JS ile doldurulur -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Alt Tam Genişlik Bölüm: Ay Sonu Özet Tablosu + Dışa Aktarma & Yedekleme -->
+    <section class="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0F172A]">
+            Ay Sonu Özet Tablosu — <span id="summary-month-label" class="text-sky-700">-</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-[#475569]">
+            12 personelin seçili ay içindeki Normal Mesai, Pazar Mesaisi, Toplam Mesai ve İzin Günü toplamları.
+          </p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[#F8FAFC] text-[#475569] text-xs uppercase tracking-wider border-b border-[#E2E8F0]">
+              <th class="py-3 px-4 font-semibold">Personel</th>
+              <th class="py-3 px-4 font-semibold text-right">Normal Mesai (Saat)</th>
+              <th class="py-3 px-4 font-semibold text-right">Pazar Mesaisi (Saat)</th>
+              <th class="py-3 px-4 font-semibold text-right">Toplam Mesai (Saat)</th>
+              <th class="py-3 px-4 font-semibold text-center">İzin Günü (Gün)</th>
+            </tr>
+          </thead>
+          <tbody id="summary-tbody" class="divide-y divide-[#E2E8F0] text-sm">
+            <!-- JS ile doldurulur -->
+          </tbody>
+          <tfoot id="summary-tfoot" class="bg-[#F8FAFC] border-t-2 border-[#E2E8F0] font-bold text-sm text-[#0F172A]">
+            <!-- JS ile ekip toplam satırı doldurulur -->
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Dışa Aktarma, JSON Yedek / Geri Yükle ve Ay Temizleme -->
+    <section id="disa-aktarma-bolumu" class="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0F172A]">Dışa Aktarma ve Yedekleme</h2>
+          <p class="text-xs sm:text-sm text-[#475569]">
+            Seçili ay (<span id="export-month-label" class="font-semibold text-[#0F172A]">-</span>) verilerini Türkçe karakter uyumlu (UTF-8 BOM) Excel veya CSV olarak indirin.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="btn-export-xls" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+            Excel (.xls) İndir
+          </button>
+          <button type="button" id="btn-export-csv" class="px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-semibold text-sm transition">
+            CSV (.csv) İndir
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs text-[#475569]">
+          Aylık veriler <code class="text-[#0F172A]">localStorage</code> üzerinde saklanır ve çok günlük izinler ay geçişlerine göre doğru tarihlere işlenir.
+        </span>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-json-export" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-[#E2E8F0] transition">
+            JSON Dışa Aktar
+          </button>
+
+          <label for="json-import-file" class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F8FAFC] hover:bg-slate-100 text-sky-700 border border-[#E2E8F0] transition">
+            JSON İçe Aktar
+            <input type="file" id="json-import-file" accept=".json,application/json" class="sr-only" />
+          </label>
+
+          <button type="button" id="btn-clear-month" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 transition">
+            Tüm Verileri Sıfırla
+          </button>
+        </div>
+      </div>
+
+      <!-- Onay Kutusu (Tüm Verileri Sıfırlama İçin) -->
+      <div id="clear-month-confirm" class="hidden items-center justify-between gap-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+        <span id="clear-month-confirm-text" class="text-xs sm:text-sm font-semibold">
+          Tüm mesai ve izin verileri kalıcı olarak sıfırlansın mı?
+        </span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-confirm-clear-month" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+            Evet, Sıfırla
+          </button>
+          <button type="button" id="btn-cancel-clear-month" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-rose-100 text-rose-900 border border-rose-300 transition">
+            Vazgeç
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * VARDİYA VE MESAİ İZİN TAKİBİ (KİBAR KARDEŞLER)
+     * 12 Kişilik kadro, boş başlangıç deposu, kesin seçim koruması, 1-8 saat mesai, 1-30 gün izin.
+     */
+    const STORAGE_KEY = 'vardiya_kibar_kardesler_clean_v3';
+
+    const ROSTER_NAMES = [
+      'EMİRHAN KÖSE',
+      'NECİP KÖSE',
+      'NEDİM KÖSE',
+      'SELİM KÖSE',
+      'HACI ÖMER KÖSE',
+      'MUSTAFA KÖSE',
+      'MUSTAFA ÇOLAK',
+      'MUSTAFA TENEKECİ',
+      'ZAFER GÜMÜŞHANELİ',
+      'AKİF ÖZTÜRK',
+      'ERDİNÇ AKKAYA',
+      'ŞENOL ERKAN',
+    ];
+
+    const DAYS_TR = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+    const MONTHS_TR = [
+      'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+    ];
+
+    const PERSON_UNSELECTED_MESSAGE = 'Lütfen önce işlem yapılacak kişiyi seçin.';
+    const LEAVE_UNSELECTED_MESSAGE = PERSON_UNSELECTED_MESSAGE;
+    const state = {
+      staff: [],
+      // Ay anahtarlı kayıt deposu: { "2026-12": [ record, ... ] }
+      monthlyRecords: {},
+      selectedMonth: '',
+      selectedDate: '',
+      recordType: 'Mesai', // 'Mesai' | 'İzinli'
+      clickToLeaveMode: false,
+      // Kesin seçim koruması: varsayılan olarak hiçbir kişi seçili değildir (null)
+      selectedStaffId: null,
+      overtimeKind: 'Normal Mesai', // 'Normal Mesai' | 'Pazar Mesaisi'
+      overtimeHours: 4, // 1..8 (0.5 adımlı destekli)
+      halfStepEnabled: false,
+      leaveDaysCount: 1, // 1..30 gün
+      movementsOnlySelectedDate: false,
+      movementsPersonFilter: 'ALL',
+      editingTarget: null, // { id, monthKey }
+      clearConfirmOpen: false,
+    };
+
+    function formatDateYmd(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateYmd(ymd) {
+      const parts = String(ymd || '').split('-').map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+        return new Date();
+      }
+      return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+    }
+
+    function isValidYmd(ymd) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''));
+    }
+
+    function addDays(ymd, offset) {
+      const dt = parseDateYmd(ymd);
+      dt.setDate(dt.getDate() + offset);
+      return formatDateYmd(dt);
+    }
+
+    /**
+     * Seçili başlangıç tarihinden itibaren 1-30 gün arası ardışık tarihleri üretir.
+     * Ay sonuna taşan tarihler doğal takvim sırasıyla bir sonraki aya geçer.
+     */
+    function buildConsecutiveDates(startYmd, count) {
+      const safeCount = Math.min(30, Math.max(1, Number(count) || 1));
+      const base = isValidYmd(startYmd) ? startYmd : formatDateYmd(new Date());
+      const dates = [];
+      for (let i = 0; i < safeCount; i++) {
+        dates.push(addDays(base, i));
+      }
+      return dates;
+    }
+
+    function isSunday(ymd) {
+      return parseDateYmd(ymd).getDay() === 0;
+    }
+
+    function getDayLabel(ymd) {
+      return DAYS_TR[parseDateYmd(ymd).getDay()] || '';
+    }
+
+    function formatMonthTitle(ym) {
+      const [y, m] = String(ym || '').split('-').map(Number);
+      if (!y || !m || m < 1 || m > 12) return ym || '-';
+      return `${MONTHS_TR[m - 1]} ${y}`;
+    }
+
+    function formatHours(val) {
+      const n = Number(val) || 0;
+      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-[#0F172A] text-white',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `${styles[variant] || styles.info} px-4 py-3 rounded-xl shadow-md text-xs sm:text-sm font-medium pointer-events-auto transition-opacity duration-200`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 200);
+      }, 2800);
+    }
+
+    function ensureMonthBucket(monthKey) {
+      if (!state.monthlyRecords[monthKey]) {
+        state.monthlyRecords[monthKey] = [];
+      }
+      return state.monthlyRecords[monthKey];
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            staff: state.staff,
+            monthlyRecords: state.monthlyRecords,
+          })
+        );
+      } catch (err) {
+        console.error('Kayıt hatası:', err);
+        showToast('Veriler kaydedilirken hata oluştu.', 'error');
+      }
+    }
+
+    function initState() {
+      const now = new Date();
+      const currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const currentYmd = formatDateYmd(now);
+
+      state.staff = ROSTER_NAMES.map((name, index) => ({
+        id: `emp-${index + 1}`,
+        name,
+      }));
+      state.selectedMonth = currentYm;
+      state.selectedDate = currentYmd;
+      // Başlangıçta kimse seçili gelmez; kullanıcı açıkça seçmeden işlem yapılmaz
+      state.selectedStaffId = null;
+      state.overtimeKind = isSunday(state.selectedDate) ? 'Pazar Mesaisi' : 'Normal Mesai';
+      state.monthlyRecords = {};
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.staff) && parsed.staff.length === 12) {
+            state.staff = parsed.staff;
+          }
+          if (parsed.monthlyRecords && typeof parsed.monthlyRecords === 'object') {
+            state.monthlyRecords = parsed.monthlyRecords;
+          }
+        }
+      } catch (err) {
+        console.error('Başlangıç yükleme hatası:', err);
+        state.monthlyRecords = {};
+      }
+    }
+
+    function getRecordsForMonth(monthKey) {
+      const list = state.monthlyRecords[monthKey];
+      return Array.isArray(list) ? list : [];
+    }
+
+    function findRecordById(recordId) {
+      for (const [monthKey, list] of Object.entries(state.monthlyRecords)) {
+        if (!Array.isArray(list)) continue;
+        const found = list.find((r) => r.id === recordId);
+        if (found) {
+          return { record: found, monthKey };
+        }
+      }
+      return null;
+    }
+
+    /**
+     * Belirtilen tarih ve kişi için aynı güne ait çakışan kayıtları temizler.
+     */
+    function removeConflictingRecords(personId, ymd, options = {}) {
+      const monthKey = ymd.slice(0, 7);
+      const list = ensureMonthBucket(monthKey);
+      state.monthlyRecords[monthKey] = list.filter((rec) => {
+        if (rec.personId !== personId || rec.date !== ymd) return true;
+        if (options.excludeId && rec.id === options.excludeId) return true;
+        if (options.onlyCategory) return rec.category !== options.onlyCategory;
+        return false;
+      });
+    }
+
+    function getPersonName(personId, fallback) {
+      const person = state.staff.find((s) => s.id === personId);
+      return person ? person.name : fallback || 'Personel';
+    }
+
+    function computeSummary(monthKey) {
+      const records = getRecordsForMonth(monthKey);
+      const rows = state.staff.map((person) => ({
+        personId: person.id,
+        personName: person.name,
+        normalHours: 0,
+        sundayHours: 0,
+        totalHours: 0,
+        leaveDays: 0,
+      }));
+
+      const byId = new Map(rows.map((r) => [r.personId, r]));
+
+      records.forEach((rec) => {
+        const row = byId.get(rec.personId);
+        if (!row) return;
+        if (rec.category === 'İzinli') {
+          row.leaveDays += 1;
+        } else {
+          const h = Number(rec.hours) || 0;
+          if (rec.overtimeKind === 'Pazar Mesaisi') {
+            row.sundayHours += h;
+          } else {
+            row.normalHours += h;
+          }
+          row.totalHours = row.normalHours + row.sundayHours;
+        }
+      });
+
+      return rows;
+    }
+
+    function startEditRecord(recordId) {
+      const found = findRecordById(recordId);
+      if (!found) return;
+
+      const { record, monthKey } = found;
+      state.editingTarget = { id: record.id, monthKey };
+      state.selectedDate = record.date;
+      state.selectedMonth = record.date.slice(0, 7) || monthKey;
+      state.selectedStaffId = record.personId;
+      state.clickToLeaveMode = false;
+      state.clearConfirmOpen = false;
+
+      if (record.category === 'İzinli') {
+        state.recordType = 'İzinli';
+        state.leaveDaysCount = 1;
+        document.getElementById('leave-type-select').value = record.leaveType || 'Yıllık İzin';
+        document.getElementById('leave-note').value = record.note || '';
+      } else {
+        state.recordType = 'Mesai';
+        state.overtimeKind = record.overtimeKind === 'Pazar Mesaisi' ? 'Pazar Mesaisi' : 'Normal Mesai';
+        const hrs = Math.min(8, Math.max(0.5, Number(record.hours) || 1));
+        state.overtimeHours = hrs;
+        if (!Number.isInteger(hrs)) {
+          state.halfStepEnabled = true;
+        }
+        document.getElementById('overtime-note').value = record.note || '';
+      }
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`${getPersonName(record.personId, record.personName)} kaydı düzenlemeye alındı.`, 'info');
+    }
+
+    function cancelEditRecord(notifyUser = true) {
+      state.editingTarget = null;
+      document.getElementById('overtime-note').value = '';
+      document.getElementById('leave-note').value = '';
+      state.leaveDaysCount = 1;
+      renderAll();
+      if (notifyUser) {
+        showToast('Düzenleme iptal edildi.', 'info');
+      }
+    }
+
+    function deleteRecord(recordId) {
+      const found = findRecordById(recordId);
+      if (!found) return;
+
+      const { monthKey } = found;
+      state.monthlyRecords[monthKey] = getRecordsForMonth(monthKey).filter((r) => r.id !== recordId);
+      if (state.editingTarget && state.editingTarget.id === recordId) {
+        state.editingTarget = null;
+      }
+      persistState();
+      renderAll();
+      showToast('Kayıt silindi.', 'info');
+    }
+
+    /**
+     * Kesin seçim korumalı izin kaydetme:
+     * targetPerson açıkça seçilmiş olmalıdır; aksi halde kesinlikle izin kaydetmez.
+     */
+    function applyLeaveForPerson(targetPerson, startYmd, daysCount, leaveType, noteBase) {
+      if (!targetPerson || !targetPerson.id) {
+        showToast(LEAVE_UNSELECTED_MESSAGE, 'error');
+        return false;
+      }
+
+      const span = Math.min(30, Math.max(1, Number(daysCount) || 1));
+      const dates = buildConsecutiveDates(startYmd, span);
+
+      dates.forEach((ymd, idx) => {
+        removeConflictingRecords(targetPerson.id, ymd);
+        const mk = ymd.slice(0, 7);
+        const bucket = ensureMonthBucket(mk);
+        const dayTag = span > 1 ? ` (${idx + 1}/${span}. gün)` : '';
+        bucket.push({
+          id: `rec-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+          date: ymd,
+          personId: targetPerson.id,
+          personName: targetPerson.name,
+          category: 'İzinli',
+          overtimeKind: null,
+          hours: 0,
+          leaveType,
+          note: `${noteBase}${dayTag}`.trim(),
+        });
+      });
+
+      persistState();
+      renderAll();
+      showToast(`${targetPerson.name} için ${span} günlük ${leaveType} kaydedildi.`, 'success');
+      return true;
+    }
+
+    /**
+     * Kişiye tıklandığında seçili tarih ve 1-30 gün aralığı için izni açar veya kapatır.
+     * Yalnızca açıkça tıklanan kişi için işlem yapar.
+     */
+    function toggleRosterLeave(person) {
+      if (!person || !person.id) {
+        showToast(LEAVE_UNSELECTED_MESSAGE, 'error');
+        return;
+      }
+
+      state.selectedStaffId = person.id;
+      const span = Math.min(30, Math.max(1, Number(state.leaveDaysCount) || 1));
+      const dates = buildConsecutiveDates(state.selectedDate, span);
+      const leaveType = document.getElementById('leave-type-select').value || 'Yıllık İzin';
+      const noteBase = document.getElementById('leave-note').value.trim();
+
+      const hasLeaveOnSelectedDate = getRecordsForMonth(state.selectedDate.slice(0, 7)).some(
+        (r) => r.date === state.selectedDate && r.personId === person.id && r.category === 'İzinli'
+      );
+
+      if (hasLeaveOnSelectedDate) {
+        dates.forEach((ymd) => {
+          const mk = ymd.slice(0, 7);
+          state.monthlyRecords[mk] = getRecordsForMonth(mk).filter(
+            (r) => !(r.date === ymd && r.personId === person.id && r.category === 'İzinli')
+          );
+        });
+        persistState();
+        renderAll();
+        showToast(`${person.name} için izin kaydı kaldırıldı.`, 'info');
+        return;
+      }
+
+      applyLeaveForPerson(person, state.selectedDate, span, leaveType, noteBase);
+    }
+
+    function renderHeaderSummary() {
+      document.getElementById('month-picker').value = state.selectedMonth;
+      document.getElementById('record-date').value = state.selectedDate;
+
+      const dayRecords = getRecordsForMonth(state.selectedDate.slice(0, 7)).filter(
+        (r) => r.date === state.selectedDate
+      );
+      const dayLeaveCount = new Set(
+        dayRecords.filter((r) => r.category === 'İzinli').map((r) => r.personId)
+      ).size;
+      const dayOvertimeCount = new Set(
+        dayRecords.filter((r) => r.category === 'Mesai').map((r) => r.personId)
+      ).size;
+
+      document.getElementById('header-status-summary').textContent =
+        `${formatMonthTitle(state.selectedMonth)} • ${state.selectedDate}: ${dayOvertimeCount} Mesai, ${dayLeaveCount} İzinli`;
+
+      const dateBadge = document.getElementById('selected-date-badge');
+      const sunday = isSunday(state.selectedDate);
+      dateBadge.textContent = sunday
+        ? `${state.selectedDate} • Pazar`
+        : `${state.selectedDate} • ${getDayLabel(state.selectedDate)}`;
+      dateBadge.className = sunday
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-50 border border-amber-200 text-amber-700'
+        : 'px-3 py-1 rounded-full text-xs font-semibold bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]';
+    }
+
+    function renderRosterGrid() {
+      const grid = document.getElementById('roster-grid');
+      const quickLeaveActive = state.clickToLeaveMode || state.recordType === 'İzinli';
+
+      document.getElementById('roster-helper-text').textContent = quickLeaveActive
+        ? `Hızlı izin aktif (${state.selectedDate} itibarıyla ${state.leaveDaysCount} gün): Tıklanan kişi için izin açılır/kapanır.`
+        : 'İşlem yapmak istediğiniz personeli seçin; durumlarını anlık görün.';
+
+      const dayRecords = getRecordsForMonth(state.selectedDate.slice(0, 7)).filter(
+        (r) => r.date === state.selectedDate
+      );
+
+      const leaveMap = new Map();
+      const overtimeMap = new Map();
+
+      dayRecords.forEach((r) => {
+        if (r.category === 'İzinli') {
+          leaveMap.set(r.personId, r.leaveType || 'İzinli');
+        } else if (r.category === 'Mesai') {
+          const prev = overtimeMap.get(r.personId) || 0;
+          overtimeMap.set(r.personId, prev + (Number(r.hours) || 0));
+        }
+      });
+
+      grid.innerHTML = state.staff
+        .map((person) => {
+          const isSelected = state.selectedStaffId === person.id;
+          const leaveLabel = leaveMap.get(person.id);
+          const otHours = overtimeMap.get(person.id) || 0;
+
+          let statusText = 'Müsait';
+          let statusClass = 'bg-slate-100 text-[#475569]';
+          let cardClass = 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0]';
+
+          if (leaveLabel) {
+            statusText = 'İzinli';
+            statusClass = 'bg-sky-100 text-sky-700';
+            cardClass = 'bg-sky-50/60 hover:bg-sky-50 text-[#0F172A] border-sky-300';
+          } else if (otHours > 0) {
+            statusText = `${formatHours(otHours)} sa Mesai`;
+            statusClass = 'bg-emerald-100 text-emerald-700';
+            cardClass = 'bg-emerald-50/40 hover:bg-emerald-50/70 text-[#0F172A] border-emerald-300';
+          }
+
+          if (isSelected) {
+            cardClass = `${cardClass} ring-2 ring-sky-500 border-sky-500`;
+          }
+
+          return `
+            <button
+              type="button"
+              data-person-id="${escapeHtml(person.id)}"
+              class="roster-card-btn w-full flex flex-col justify-between gap-2 p-3 rounded-xl border text-left transition ${cardClass}"
+            >
+              <span class="text-xs sm:text-sm font-semibold text-[#0F172A] truncate w-full">
+                ${escapeHtml(person.name)}
+              </span>
+              <span class="inline-flex self-start px-2 py-0.5 rounded-md text-[11px] font-semibold ${statusClass}">
+                ${escapeHtml(statusText)}
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const selectedPerson = state.staff.find((s) => s.id === state.selectedStaffId);
+      const summaryEl = document.getElementById('selected-roster-summary');
+      if (selectedPerson) {
+        summaryEl.textContent = `Seçili kişi: ${selectedPerson.name}`;
+        summaryEl.className = 'text-xs font-semibold text-[#0F172A]';
+      } else {
+        summaryEl.textContent = 'Seçili kişi: Seçim yapılmadı';
+        summaryEl.className = 'text-xs font-semibold text-[#475569]';
+      }
+    }
+
+    function renderFormControls() {
+      const clickLeaveBtn = document.getElementById('btn-toggle-click-leave');
+      const clickLeaveDot = document.getElementById('click-leave-indicator');
+      if (state.clickToLeaveMode) {
+        clickLeaveBtn.setAttribute('aria-pressed', 'true');
+        clickLeaveBtn.className =
+          'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 transition flex items-center justify-center gap-2 shrink-0';
+        clickLeaveDot.className = 'w-2.5 h-2.5 rounded-full bg-white';
+      } else {
+        clickLeaveBtn.setAttribute('aria-pressed', 'false');
+        clickLeaveBtn.className =
+          'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition flex items-center justify-center gap-2 shrink-0';
+        clickLeaveDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+      }
+
+      const btnOvertime = document.getElementById('btn-type-overtime');
+      const btnLeave = document.getElementById('btn-type-leave');
+      const overtimeSection = document.getElementById('overtime-section');
+      const leaveSection = document.getElementById('leave-section');
+
+      if (state.recordType === 'Mesai') {
+        btnOvertime.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white border border-emerald-600 transition';
+        btnLeave.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-[#F8FAFC] hover:bg-slate-100 text-[#475569] border border-[#E2E8F0] transition';
+        overtimeSection.classList.remove('hidden');
+        leaveSection.classList.add('hidden');
+      } else {
+        btnOvertime.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-[#F8FAFC] hover:bg-slate-100 text-[#475569] border border-[#E2E8F0] transition';
+        btnLeave.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-sky-600 text-white border border-sky-600 transition';
+        overtimeSection.classList.add('hidden');
+        leaveSection.classList.remove('hidden');
+      }
+
+      const btnNormal = document.getElementById('btn-overtime-normal');
+      const btnSunday = document.getElementById('btn-overtime-sunday');
+      if (state.overtimeKind === 'Normal Mesai') {
+        btnNormal.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition';
+        btnSunday.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#475569] hover:text-[#0F172A] transition';
+      } else {
+        btnNormal.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[#475569] hover:text-[#0F172A] transition';
+        btnSunday.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-white transition';
+      }
+
+      const editBanner = document.getElementById('edit-mode-banner');
+      const saveOtBtn = document.getElementById('btn-save-overtime');
+      const saveLvBtn = document.getElementById('btn-save-leave');
+
+      if (state.editingTarget) {
+        const found = findRecordById(state.editingTarget.id);
+        if (found) {
+          editBanner.classList.remove('hidden');
+          editBanner.classList.add('flex');
+          document.getElementById('edit-mode-label').textContent =
+            `Düzenleniyor: ${getPersonName(found.record.personId, found.record.personName)} (${found.record.date})`;
+          saveOtBtn.textContent = 'Mesai Güncelle';
+          saveLvBtn.textContent = 'İzin Güncelle';
+        } else {
+          state.editingTarget = null;
+        }
+      } else {
+        editBanner.classList.add('hidden');
+        editBanner.classList.remove('flex');
+        saveOtBtn.textContent = 'Mesai Kaydet';
+        saveLvBtn.textContent = 'İzin Kaydet';
+      }
+
+      // 1-30 Gün izin seçici ve özet metni
+      const leaveDaysSelect = document.getElementById('leave-days-select');
+      if (leaveDaysSelect.options.length !== 30) {
+        let optsHtml = '';
+        for (let d = 1; d <= 30; d++) {
+          optsHtml += `<option value="${d}">${d} Gün</option>`;
+        }
+        leaveDaysSelect.innerHTML = optsHtml;
+      }
+      leaveDaysSelect.value = String(state.leaveDaysCount);
+
+      const dates = buildConsecutiveDates(state.selectedDate, state.leaveDaysCount);
+      const rangeSummary = document.getElementById('leave-range-summary');
+      if (dates.length === 1) {
+        rangeSummary.textContent = `Seçili tarih (${dates[0]}) için 1 gün izin uygulanır.`;
+      } else {
+        rangeSummary.textContent =
+          `${dates[0]} ile ${dates[dates.length - 1]} arasında ${dates.length} gün ardışık izin uygulanır.`;
+      }
+    }
+
+    function renderHoursButtons() {
+      const grid = document.getElementById('hours-grid');
+      document.getElementById('selected-hours-pill').textContent = `${formatHours(state.overtimeHours)} Saat`;
+      document.getElementById('half-step-value').textContent = `${formatHours(state.overtimeHours)} Saat`;
+      document.getElementById('half-step-bar').classList.toggle('hidden', !state.halfStepEnabled);
+
+      const halfBtn = document.getElementById('btn-toggle-half-step');
+      halfBtn.className = state.halfStepEnabled
+        ? 'px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 transition'
+        : 'px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-[#F8FAFC] hover:bg-slate-100 text-[#475569] border border-[#E2E8F0] transition';
+
+      let html = '';
+      for (let h = 1; h <= 8; h++) {
+        const active = Math.abs(state.overtimeHours - h) < 0.01;
+        html += `
+          <button
+            type="button"
+            data-hour="${h}"
+            class="hour-btn py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+              active
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border-[#E2E8F0]'
+            }"
+          >
+            ${h} sa
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderSidePanels() {
+      const monthKey = state.selectedMonth;
+      const monthRecords = getRecordsForMonth(monthKey);
+      const dayRecords = getRecordsForMonth(state.selectedDate.slice(0, 7)).filter(
+        (r) => r.date === state.selectedDate
+      );
+
+      // Seçili Tarih İzinli Olanlar
+      const dayLeaves = dayRecords.filter((r) => r.category === 'İzinli');
+      document.getElementById('day-leave-subtitle').textContent =
+        `${state.selectedDate} (${getDayLabel(state.selectedDate)})`;
+      document.getElementById('day-leave-badge').textContent = `${dayLeaves.length} Kişi`;
+
+      const dayLeaveContainer = document.getElementById('day-leave-list');
+      if (dayLeaves.length === 0) {
+        dayLeaveContainer.innerHTML = `
+          <div class="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#475569] text-center">
+            Seçili tarihte izinli personel bulunmuyor.
+          </div>
+        `;
+      } else {
+        dayLeaveContainer.innerHTML = dayLeaves
+          .map((lv) => {
+            const name = escapeHtml(getPersonName(lv.personId, lv.personName));
+            const typeLabel = escapeHtml(lv.leaveType || 'İzinli');
+            const noteStr = lv.note ? ` • ${escapeHtml(lv.note)}` : '';
+            return `
+              <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-sky-50/50 border border-sky-200/80">
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-bold text-[#0F172A] truncate">${name}</div>
+                  <div class="text-xs font-medium text-sky-700 truncate">${typeLabel}${noteStr}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-action="edit" data-id="${escapeHtml(lv.id)}" class="movement-action-btn px-2 py-1 rounded-lg text-xs font-semibold text-sky-700 hover:bg-sky-100 transition">
+                    Düzenle
+                  </button>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(lv.id)}" class="movement-action-btn px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-100 transition">
+                    Kaldır
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Kayıt Hareketleri
+      const filterSelect = document.getElementById('movements-person-filter');
+      const currentFilter = state.movementsPersonFilter;
+      filterSelect.innerHTML =
+        '<option value="ALL">Tüm Kişiler</option>' +
+        state.staff.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+      filterSelect.value = state.staff.some((p) => p.id === currentFilter) ? currentFilter : 'ALL';
+
+      const scopeBtn = document.getElementById('btn-filter-scope');
+      scopeBtn.textContent = state.movementsOnlySelectedDate ? 'Seçili Gün' : 'Tüm Ay';
+      scopeBtn.className = state.movementsOnlySelectedDate
+        ? 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 text-white border border-sky-600 transition'
+        : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#F8FAFC] hover:bg-slate-100 text-[#0F172A] border border-[#E2E8F0] transition';
+
+      const sourceList = state.movementsOnlySelectedDate ? dayRecords : monthRecords;
+      const filtered = sourceList
+        .filter((r) => state.movementsPersonFilter === 'ALL' || r.personId === state.movementsPersonFilter)
+        .slice()
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+      document.getElementById('movements-subtitle').textContent =
+        state.movementsOnlySelectedDate
+          ? `${filtered.length} hareket (${state.selectedDate})`
+          : `${filtered.length} hareket (${formatMonthTitle(monthKey)})`;
+
+      const tbody = document.getElementById('movements-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 px-3 text-center text-xs text-[#475569]">
+              Gösterilecek kayıt bulunmuyor.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filtered
+          .map((rec) => {
+            const pName = escapeHtml(getPersonName(rec.personId, rec.personName));
+            const isLeave = rec.category === 'İzinli';
+            const isSundayOt = !isLeave && rec.overtimeKind === 'Pazar Mesaisi';
+
+            const statusBadge = isLeave
+              ? `<span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-700">İzinli</span>`
+              : isSundayOt
+              ? `<span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-700">Pazar</span>`
+              : `<span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-700">Normal</span>`;
+
+            const detailText = isLeave
+              ? `<span class="font-semibold text-sky-700">${escapeHtml(rec.leaveType || 'İzinli')}</span>`
+              : `<span class="font-bold text-[#0F172A]">${formatHours(rec.hours)} sa</span>`;
+
+            const isEditing = state.editingTarget && state.editingTarget.id === rec.id;
+
+            return `
+              <tr class="${isEditing ? 'bg-amber-50/80' : 'hover:bg-[#F8FAFC]'} transition">
+                <td class="py-2.5 px-3 whitespace-nowrap text-[#475569] font-medium">${escapeHtml(rec.date.slice(5))}</td>
+                <td class="py-2.5 px-3 font-semibold text-[#0F172A] max-w-[120px] truncate">${pName}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">${detailText}</td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-2">
+                    <button type="button" data-action="edit" data-id="${escapeHtml(rec.id)}" class="movement-action-btn text-xs font-semibold text-sky-700 hover:underline">
+                      Düzenle
+                    </button>
+                    <button type="button" data-action="delete" data-id="${escapeHtml(rec.id)}" class="movement-action-btn text-xs font-semibold text-rose-600 hover:underline">
+                      Sil
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function renderSummaryAndKpis() {
+      const monthKey = state.selectedMonth;
+      const monthRecords = getRecordsForMonth(monthKey);
+      const summaryRows = computeSummary(monthKey);
+
+      const sumNormal = summaryRows.reduce((acc, r) => acc + r.normalHours, 0);
+      const sumSunday = summaryRows.reduce((acc, r) => acc + r.sundayHours, 0);
+      const sumTotal = summaryRows.reduce((acc, r) => acc + r.totalHours, 0);
+      const sumLeave = summaryRows.reduce((acc, r) => acc + r.leaveDays, 0);
+      const overtimeEntriesCount = monthRecords.filter((r) => r.category === 'Mesai').length;
+      const selectedDayLeavePeople = new Set(
+        getRecordsForMonth(state.selectedDate.slice(0, 7))
+          .filter((r) => r.date === state.selectedDate && r.category === 'İzinli')
+          .map((r) => r.personId)
+      ).size;
+
+      document.getElementById('kpi-total-hours').textContent = `${formatHours(sumTotal)} Saat`;
+      document.getElementById('kpi-overtime-count').textContent = `${overtimeEntriesCount} kayıt`;
+      document.getElementById('kpi-normal-hours').textContent = `${formatHours(sumNormal)} Saat`;
+      document.getElementById('kpi-sunday-hours').textContent = `${formatHours(sumSunday)} Saat`;
+      document.getElementById('kpi-leave-days').textContent = `${sumLeave} Gün`;
+      document.getElementById('kpi-selected-day-leave').textContent = `Seçili gün: ${selectedDayLeavePeople} izinli`;
+
+      const monthTitle = formatMonthTitle(monthKey);
+      document.getElementById('summary-month-label').textContent = monthTitle;
+      document.getElementById('export-month-label').textContent = monthTitle;
+
+      document.getElementById('summary-tbody').innerHTML = summaryRows
+        .map(
+          (row) => `
+          <tr class="hover:bg-[#F8FAFC] transition">
+            <td class="py-3 px-4 font-semibold text-[#0F172A]">${escapeHtml(row.personName)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-emerald-600">${formatHours(row.normalHours)} Saat</td>
+            <td class="py-3 px-4 text-right font-semibold text-amber-600">${formatHours(row.sundayHours)} Saat</td>
+            <td class="py-3 px-4 text-right font-bold text-[#0F172A]">${formatHours(row.totalHours)} Saat</td>
+            <td class="py-3 px-4 text-center">
+              ${
+                row.leaveDays > 0
+                  ? `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-700">${row.leaveDays} Gün</span>`
+                  : `<span class="text-xs text-slate-400">0 Gün</span>`
+              }
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+
+      document.getElementById('summary-tfoot').innerHTML = `
+        <tr>
+          <td class="py-3 px-4">GENEL TOPLAM (12 KİŞİ)</td>
+          <td class="py-3 px-4 text-right text-emerald-600">${formatHours(sumNormal)} Saat</td>
+          <td class="py-3 px-4 text-right text-amber-600">${formatHours(sumSunday)} Saat</td>
+          <td class="py-3 px-4 text-right text-[#0F172A]">${formatHours(sumTotal)} Saat</td>
+          <td class="py-3 px-4 text-center text-sky-700">${sumLeave} Gün</td>
+        </tr>
+      `;
+
+      const confirmBox = document.getElementById('clear-month-confirm');
+      confirmBox.classList.toggle('hidden', !state.clearConfirmOpen);
+      confirmBox.classList.toggle('flex', state.clearConfirmOpen);
+      document.getElementById('clear-month-confirm-text').textContent =
+        'Tüm aylara ait mesai ve izin verileri kalıcı olarak sıfırlansın mı?';
+    }
+
+    function renderAll() {
+      renderHeaderSummary();
+      renderRosterGrid();
+      renderFormControls();
+      renderHoursButtons();
+      renderSidePanels();
+      renderSummaryAndKpis();
+    }
+
+    // UTF-8 BOM ile dosya indirme yardımcısı
+    function downloadFile(content, fileName, mimeType) {
+      const bom = '\uFEFF';
+      const blob = new Blob([bom, content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportToXls() {
+      const monthKey = state.selectedMonth;
+      const monthTitle = formatMonthTitle(monthKey);
+      const summary = computeSummary(monthKey);
+      const details = getRecordsForMonth(monthKey)
+        .slice()
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+      const summaryRowsHtml = summary
+        .map(
+          (r) => `
+          <tr>
+            <td>${escapeHtml(r.personName)}</td>
+            <td style="text-align:right;">${formatHours(r.normalHours)}</td>
+            <td style="text-align:right;">${formatHours(r.sundayHours)}</td>
+            <td style="text-align:right;font-weight:bold;">${formatHours(r.totalHours)}</td>
+            <td style="text-align:center;">${r.leaveDays}</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      const detailRowsHtml = details
+        .map((rec) => {
+          const isLeave = rec.category === 'İzinli';
+          return `
+            <tr>
+              <td>${escapeHtml(rec.date)}</td>
+              <td>${escapeHtml(getDayLabel(rec.date))}</td>
+              <td>${escapeHtml(getPersonName(rec.personId, rec.personName))}</td>
+              <td>${escapeHtml(rec.category)}</td>
+              <td>${escapeHtml(isLeave ? (rec.leaveType || 'İzinli') : (rec.overtimeKind || 'Normal Mesai'))}</td>
+              <td style="text-align:right;">${isLeave ? 0 : formatHours(rec.hours)}</td>
+              <td>${escapeHtml(rec.note || '')}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const htmlDoc = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8" />
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; }
+            table { border-collapse: collapse; width: 100%; margin-bottom: 24px; }
+            th { background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+            td { border: 1px solid #cbd5e1; padding: 7px 8px; }
+          </style>
+        </head>
+        <body>
+          <h3>Ay Sonu Özet Tablosu — ${escapeHtml(monthTitle)}</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Personel</th>
+                <th>Normal Mesai (Saat)</th>
+                <th>Pazar Mesaisi (Saat)</th>
+                <th>Toplam Mesai (Saat)</th>
+                <th>İzin Günü (Gün)</th>
+              </tr>
+            </thead>
+            <tbody>${summaryRowsHtml}</tbody>
+          </table>
+
+          <h3>Aylık Mesai ve İzin Hareketleri — ${escapeHtml(monthTitle)}</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Gün</th>
+                <th>Personel</th>
+                <th>Durum</th>
+                <th>Tür</th>
+                <th>Saat</th>
+                <th>Not</th>
+              </tr>
+            </thead>
+            <tbody>${detailRowsHtml || '<tr><td colspan="7">Kayıt bulunmuyor</td></tr>'}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      downloadFile(htmlDoc, `vardiya-ozet-${monthKey}.xls`, 'application/vnd.ms-excel;charset=utf-8;');
+      showToast('Excel (.xls) dosyası indirildi.', 'success');
+    }
+
+    function exportToCsv() {
+      const monthKey = state.selectedMonth;
+      const summary = computeSummary(monthKey);
+      const details = getRecordsForMonth(monthKey)
+        .slice()
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+      const escCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+      const lines = [
+        ['Tarih', 'Gün', 'Personel', 'Durum', 'Tür', 'Saat', 'Not'].map(escCsv).join(';'),
+      ];
+
+      details.forEach((rec) => {
+        const isLeave = rec.category === 'İzinli';
+        lines.push(
+          [
+            rec.date,
+            getDayLabel(rec.date),
+            getPersonName(rec.personId, rec.personName),
+            rec.category,
+            isLeave ? (rec.leaveType || 'İzinli') : (rec.overtimeKind || 'Normal Mesai'),
+            isLeave ? 0 : formatHours(rec.hours),
+            rec.note || '',
+          ]
+            .map(escCsv)
+            .join(';')
+        );
+      });
+
+      lines.push('');
+      lines.push(
+        ['AY SONU ÖZET: Personel', 'Normal Mesai (Saat)', 'Pazar Mesaisi (Saat)', 'Toplam Mesai (Saat)', 'İzin Günü (Gün)']
+          .map(escCsv)
+          .join(';')
+      );
+
+      summary.forEach((r) => {
+        lines.push(
+          [r.personName, formatHours(r.normalHours), formatHours(r.sundayHours), formatHours(r.totalHours), r.leaveDays]
+            .map(escCsv)
+            .join(';')
+        );
+      });
+
+      downloadFile(lines.join('\r\n'), `vardiya-ozet-${monthKey}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV (.csv) dosyası indirildi.', 'success');
+    }
+
+    function bindAllEvents() {
+      // Merkezi tıklama delegasyonu
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+
+        const rosterBtn = target.closest('.roster-card-btn');
+        if (rosterBtn) {
+          const personId = rosterBtn.getAttribute('data-person-id');
+          const person = state.staff.find((s) => s.id === personId);
+          if (!person) return;
+
+          if (state.clickToLeaveMode || state.recordType === 'İzinli') {
+            toggleRosterLeave(person);
+            return;
+          }
+
+          state.selectedStaffId = state.selectedStaffId === person.id ? null : person.id;
+          renderRosterGrid();
+          return;
+        }
+
+        const hourBtn = target.closest('.hour-btn');
+        if (hourBtn) {
+          const h = Number(hourBtn.getAttribute('data-hour'));
+          if (h >= 1 && h <= 8) {
+            state.overtimeHours = h;
+            renderHoursButtons();
+          }
+          return;
+        }
+
+        const movementActionBtn = target.closest('.movement-action-btn');
+        if (movementActionBtn) {
+          const action = movementActionBtn.getAttribute('data-action');
+          const id = movementActionBtn.getAttribute('data-id');
+          if (!id) return;
+          if (action === 'edit') {
+            startEditRecord(id);
+          } else if (action === 'delete') {
+            deleteRecord(id);
+          }
+        }
+      });
+
+      document.getElementById('month-picker').addEventListener('change', (e) => {
+        const ym = e.target.value;
+        if (!ym) return;
+        state.selectedMonth = ym;
+        state.selectedDate = `${ym}-01`;
+        state.overtimeKind = isSunday(state.selectedDate) ? 'Pazar Mesaisi' : 'Normal Mesai';
+        state.clearConfirmOpen = false;
+        renderAll();
+      });
+
+      document.getElementById('record-date').addEventListener('change', (e) => {
+        const ymd = e.target.value;
+        if (!isValidYmd(ymd)) return;
+        state.selectedDate = ymd;
+        state.selectedMonth = ymd.slice(0, 7);
+        state.overtimeKind = isSunday(ymd) ? 'Pazar Mesaisi' : 'Normal Mesai';
+        renderAll();
+      });
+
+      document.getElementById('btn-toggle-click-leave').addEventListener('click', () => {
+        state.clickToLeaveMode = !state.clickToLeaveMode;
+        renderAll();
+        showToast(
+          state.clickToLeaveMode
+            ? 'Kişiye Tıklayarak İzin Al modu açıldı.'
+            : 'Kişiye Tıklayarak İzin Al modu kapatıldı.',
+          'info'
+        );
+      });
+
+      document.getElementById('btn-clear-roster-selection').addEventListener('click', () => {
+        state.selectedStaffId = null;
+        renderRosterGrid();
+      });
+
+      document.getElementById('btn-type-overtime').addEventListener('click', () => {
+        state.recordType = 'Mesai';
+        state.clickToLeaveMode = false;
+        renderAll();
+      });
+
+      document.getElementById('btn-type-leave').addEventListener('click', () => {
+        state.recordType = 'İzinli';
+        renderAll();
+      });
+
+      document.getElementById('btn-overtime-normal').addEventListener('click', () => {
+        state.overtimeKind = 'Normal Mesai';
+        renderFormControls();
+      });
+
+      document.getElementById('btn-overtime-sunday').addEventListener('click', () => {
+        state.overtimeKind = 'Pazar Mesaisi';
+        renderFormControls();
+      });
+
+      document.getElementById('btn-toggle-half-step').addEventListener('click', () => {
+        state.halfStepEnabled = !state.halfStepEnabled;
+        renderHoursButtons();
+      });
+
+      document.getElementById('btn-half-minus').addEventListener('click', () => {
+        state.overtimeHours = Math.max(0.5, Math.round((state.overtimeHours - 0.5) * 10) / 10);
+        renderHoursButtons();
+      });
+
+      document.getElementById('btn-half-plus').addEventListener('click', () => {
+        state.overtimeHours = Math.min(8, Math.round((state.overtimeHours + 0.5) * 10) / 10);
+        renderHoursButtons();
+      });
+
+      document.getElementById('leave-days-select').addEventListener('change', (e) => {
+        state.leaveDaysCount = Math.min(30, Math.max(1, Number(e.target.value) || 1));
+        renderFormControls();
+        renderRosterGrid();
+      });
+
+      document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+        cancelEditRecord(true);
+      });
+
+      document.getElementById('btn-save-overtime').addEventListener('click', () => {
+        if (!state.selectedStaffId) {
+          showToast(PERSON_UNSELECTED_MESSAGE, 'error');
+          return;
+        }
+        const person = state.staff.find((s) => s.id === state.selectedStaffId);
+        if (!person) {
+          showToast(PERSON_UNSELECTED_MESSAGE, 'error');
+          return;
+        }
+
+        const note = document.getElementById('overtime-note').value.trim();
+
+        if (state.editingTarget) {
+          const found = findRecordById(state.editingTarget.id);
+          if (found) {
+            state.monthlyRecords[found.monthKey] = getRecordsForMonth(found.monthKey).filter(
+              (r) => r.id !== found.record.id
+            );
+            const targetMonth = state.selectedDate.slice(0, 7);
+            const bucket = ensureMonthBucket(targetMonth);
+            bucket.push({
+              id: found.record.id,
+              date: state.selectedDate,
+              personId: person.id,
+              personName: person.name,
+              category: 'Mesai',
+              overtimeKind: state.overtimeKind,
+              hours: state.overtimeHours,
+              leaveType: null,
+              note,
+            });
+            state.editingTarget = null;
+            document.getElementById('overtime-note').value = '';
+            persistState();
+            renderAll();
+            showToast('Mesai kaydı güncellendi.', 'success');
+            return;
+          }
+        }
+
+        const targetMonth = state.selectedDate.slice(0, 7);
+        const bucket = ensureMonthBucket(targetMonth);
+        bucket.push({
+          id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          date: state.selectedDate,
+          personId: person.id,
+          personName: person.name,
+          category: 'Mesai',
+          overtimeKind: state.overtimeKind,
+          hours: state.overtimeHours,
+          leaveType: null,
+          note,
+        });
+
+        document.getElementById('overtime-note').value = '';
+        persistState();
+        renderAll();
+        showToast(
+          `${person.name} için ${formatHours(state.overtimeHours)} saat ${state.overtimeKind} kaydedildi.`,
+          'success'
+        );
+      });
+
+      document.getElementById('btn-save-leave').addEventListener('click', () => {
+        if (!state.selectedStaffId) {
+          showToast(LEAVE_UNSELECTED_MESSAGE, 'error');
+          return;
+        }
+
+        const person = state.staff.find((s) => s.id === state.selectedStaffId);
+        if (!person) {
+          showToast(LEAVE_UNSELECTED_MESSAGE, 'error');
+          return;
+        }
+
+        const leaveType = document.getElementById('leave-type-select').value || 'Yıllık İzin';
+        const note = document.getElementById('leave-note').value.trim();
+
+        if (state.editingTarget) {
+          const found = findRecordById(state.editingTarget.id);
+          if (found) {
+            state.monthlyRecords[found.monthKey] = getRecordsForMonth(found.monthKey).filter(
+              (r) => r.id !== found.record.id
+            );
+            removeConflictingRecords(person.id, state.selectedDate);
+            const bucket = ensureMonthBucket(state.selectedDate.slice(0, 7));
+            bucket.push({
+              id: found.record.id,
+              date: state.selectedDate,
+              personId: person.id,
+              personName: person.name,
+              category: 'İzinli',
+              overtimeKind: null,
+              hours: 0,
+              leaveType,
+              note,
+            });
+            state.editingTarget = null;
+            document.getElementById('leave-note').value = '';
+            persistState();
+            renderAll();
+            showToast('İzin kaydı güncellendi.', 'success');
+            return;
+          }
+        }
+
+        const saved = applyLeaveForPerson(person, state.selectedDate, state.leaveDaysCount, leaveType, note);
+        if (saved) {
+          document.getElementById('leave-note').value = '';
+        }
+      });
+
+      document.getElementById('btn-filter-scope').addEventListener('click', () => {
+        state.movementsOnlySelectedDate = !state.movementsOnlySelectedDate;
+        renderSidePanels();
+      });
+
+      document.getElementById('movements-person-filter').addEventListener('change', (e) => {
+        state.movementsPersonFilter = e.target.value;
+        renderSidePanels();
+      });
+
+      document.getElementById('btn-export-xls').addEventListener('click', exportToXls);
+      document.getElementById('btn-export-csv').addEventListener('click', exportToCsv);
+
+      document.getElementById('btn-json-export').addEventListener('click', () => {
+        const payload = JSON.stringify(
+          {
+            exportedAt: new Date().toISOString(),
+            staff: state.staff,
+            monthlyRecords: state.monthlyRecords,
+          },
+          null,
+          2
+        );
+        downloadFile(payload, `vardiya-yedek-${state.selectedMonth}.json`, 'application/json;charset=utf-8;');
+        showToast('JSON yedeği indirildi.', 'success');
+      });
+
+      document.getElementById('json-import-file').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            if (!parsed || typeof parsed.monthlyRecords !== 'object') {
+              showToast('Geçersiz JSON yedek dosyası.', 'error');
+              return;
+            }
+            if (Array.isArray(parsed.staff) && parsed.staff.length === 12) {
+              state.staff = parsed.staff;
+              state.selectedStaffId = null;
+            }
+            state.monthlyRecords = parsed.monthlyRecords;
+            state.editingTarget = null;
+            persistState();
+            renderAll();
+            showToast('JSON yedeği geri yüklendi.', 'success');
+          } catch {
+            showToast('JSON dosyası okunamadı.', 'error');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-clear-month').addEventListener('click', () => {
+        state.clearConfirmOpen = !state.clearConfirmOpen;
+        renderSummaryAndKpis();
+      });
+
+      document.getElementById('btn-cancel-clear-month').addEventListener('click', () => {
+        state.clearConfirmOpen = false;
+        renderSummaryAndKpis();
+      });
+
+      document.getElementById('btn-confirm-clear-month').addEventListener('click', () => {
+        state.monthlyRecords = {};
+        state.editingTarget = null;
+        state.clearConfirmOpen = false;
+        persistState();
+        renderAll();
+        showToast('Tüm veriler sıfırlandı.', 'info');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initState();
+      bindAllEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
